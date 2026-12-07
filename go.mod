@@ -1,3 +1,3 @@
-module github.com/fnziman/homedepot-go
+module github.com/keithah/homedepot-go
 
 go 1.25.12

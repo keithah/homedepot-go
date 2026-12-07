@@ -7,7 +7,7 @@ Go client for Home Depot's customer order-history API — the same internal endp
 ## Install
 
 ```bash
-go get github.com/fnziman/homedepot-go
+go get github.com/keithah/homedepot-go
 ```
 
 ## Quick start
@@ -22,7 +22,7 @@ import (
     "os"
     "time"
 
-    "github.com/fnziman/homedepot-go"
+    "github.com/keithah/homedepot-go"
 )
 
 func main() {
@@ -80,8 +80,9 @@ The client authenticates against the same session your browser holds. You need t
 4. Save the clipboard contents to `~/.homedepot-api/cookies.json`:
 
    ```bash
-   mkdir -p ~/.homedepot-api
-   pbpaste > ~/.homedepot-api/cookies.json   # macOS
+   mkdir -p ~/.homedepot-api && chmod 700 ~/.homedepot-api
+   (umask 077 && pbpaste > ~/.homedepot-api/cookies.json)   # macOS
+   chmod 600 ~/.homedepot-api/cookies.json
    ```
 
    The file must contain a `THD_CUSTOMER` entry — that's the cookie the client decodes for auth.
@@ -142,7 +143,9 @@ Test fixtures under `testdata/` are hand-crafted — no real cookies, tokens, ad
 
 ## Acknowledgements
 
-The API schema, auth flow, and endpoint mapping were reverse-engineered by [joshellissh/homedepot-history](https://github.com/joshellissh/homedepot-history) (MIT). This library ports that work to Go with an idiomatic client surface.
+This is a maintained fork of [fnziman/homedepot-go](https://github.com/fnziman/homedepot-go) by Frankie Ziman (MIT), who wrote the original client. The fork adds Home Depot Pro (B2B) account support and returned-item fields.
+
+The API schema, auth flow, and endpoint mapping were reverse-engineered by [joshellissh/homedepot-history](https://github.com/joshellissh/homedepot-history) (MIT). The original homedepot-go ported that work to Go with an idiomatic client surface.
 
 ## License
 
