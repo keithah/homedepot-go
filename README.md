@@ -67,7 +67,13 @@ The client authenticates against the same session your browser holds. You need t
 
 1. Log in at [homedepot.com](https://www.homedepot.com).
 2. Open DevTools (`Cmd+Option+I` on Mac, `F12` on Windows/Linux) and select the **Console** tab.
-3. Paste and run:
+3. Create a private folder for the cookie file. Do this before copying the cookies, because copying anything else replaces them on the clipboard:
+
+   ```bash
+   mkdir -p ~/.homedepot-api && chmod 700 ~/.homedepot-api
+   ```
+
+4. In the Console, paste and run:
 
    ```js
    copy(JSON.stringify(document.cookie.split('; ').map(c => {
@@ -77,12 +83,10 @@ The client authenticates against the same session your browser holds. You need t
    console.log('Cookies copied to clipboard.');
    ```
 
-4. Save the clipboard contents to `~/.homedepot-api/cookies.json`:
+5. Save the clipboard contents to `~/.homedepot-api/cookies.json`. On macOS, type this command instead of copying it:
 
    ```bash
-   mkdir -p ~/.homedepot-api && chmod 700 ~/.homedepot-api
-   (umask 077 && pbpaste > ~/.homedepot-api/cookies.json)   # macOS
-   chmod 600 ~/.homedepot-api/cookies.json
+   (umask 077; pbpaste > ~/.homedepot-api/cookies.json; chmod 600 ~/.homedepot-api/cookies.json)
    ```
 
    The file must contain a `THD_CUSTOMER` entry — that's the cookie the client decodes for auth.
