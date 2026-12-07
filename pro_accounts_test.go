@@ -198,3 +198,33 @@ func TestGetOrder_ParsesReturnedLineFields(t *testing.T) {
 		t.Errorf("returned fields = %v/%v/%v, want 1/200/200", it.ReturnedQuantity, it.ReturnedUnitPrice, it.ReturnedTotalPrice)
 	}
 }
+
+// Pro in-store receipts have no unitPrice or totalPrice. They price lines with
+// netUnitPrice and pretaxTotal, which are negative on a return receipt.
+func TestGetOrder_ParsesInstoreReceiptPrices(t *testing.T) {
+	client, srv := newTestClient(t, func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(`{"orderOrigin":"#0000, Sample Store","fulfillmentGroups":[{"lineItems":[
+			{"description":"Purchased","currentQuantity":3,"netUnitPrice":5,"pretaxTotal":15},
+			{"description":"Returned","currentQuantity":1,"unitPrice":null,"totalPrice":null,"netUnitPrice":-8,"pretaxTotal":-8},
+			{"description":"Explicit zero","currentQuantity":0,"unitPrice":9,"totalPrice":0,"netUnitPrice":7,"pretaxTotal":7}
+		]}]}`))
+	})
+	defer srv.Close()
+
+	detail, err := client.GetOrder(context.Background(), OrderSummary{
+		OrderOrigin: "#0000, Sample Store", StoreNumber: "100", RegisterNumber: "7", TransactionID: "1234", SalesDate: "2026-06-05",
+	})
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	want := []struct{ unit, total float64 }{{5, 15}, {-8, -8}, {9, 0}}
+	items := detail.AllLineItems()
+	if len(items) != len(want) {
+		t.Fatalf("got %d items, want %d", len(items), len(want))
+	}
+	for i, w := range want {
+		if items[i].UnitPrice != w.unit || items[i].TotalPrice != w.total {
+			t.Errorf("%s: unit/total = %v/%v, want %v/%v", items[i].Description, items[i].UnitPrice, items[i].TotalPrice, w.unit, w.total)
+		}
+	}
+}

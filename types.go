@@ -57,12 +57,14 @@ type FulfillmentGroup struct {
 // "orginalOrderedQuantity" — that spelling with the missing "i" is the
 // upstream typo, not ours.
 type LineItem struct {
-	THDSKU             string  `json:"thdSku"`
-	LineID             string  `json:"lineId"`
-	SKUNumber          string  `json:"skuNumber"`
-	ModelNumber        string  `json:"modelNumber"`
-	BrandName          string  `json:"brandName"`
-	Description        string  `json:"description"`
+	THDSKU      string `json:"thdSku"`
+	LineID      string `json:"lineId"`
+	SKUNumber   string `json:"skuNumber"`
+	ModelNumber string `json:"modelNumber"`
+	BrandName   string `json:"brandName"`
+	Description string `json:"description"`
+	// UnitPrice and TotalPrice are before tax. They are negative for lines on
+	// an in-store return receipt.
 	UnitPrice          float64 `json:"unitPrice"`
 	TotalPrice         float64 `json:"totalPrice"`
 	ShippingCharge     float64 `json:"shippingCharge"`

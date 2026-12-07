@@ -65,17 +65,32 @@ func (o *OrderDetail) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
-// UnmarshalJSON accepts a numeric skuNumber (Pro accounts).
+// UnmarshalJSON accepts a numeric skuNumber (Pro accounts). It also fills
+// UnitPrice and TotalPrice from netUnitPrice and pretaxTotal when the response
+// omits them, as Pro in-store receipts do. An explicit zero is kept: a returned
+// or cancelled line really has a zero total.
 func (l *LineItem) UnmarshalJSON(b []byte) error {
 	type alias LineItem
 	aux := struct {
 		*alias
-		SkuNumber flexString `json:"skuNumber"`
+		SkuNumber    flexString `json:"skuNumber"`
+		UnitPrice    *float64   `json:"unitPrice"`
+		TotalPrice   *float64   `json:"totalPrice"`
+		NetUnitPrice float64    `json:"netUnitPrice"`
+		PretaxTotal  float64    `json:"pretaxTotal"`
 	}{alias: (*alias)(l)}
 	if err := json.Unmarshal(b, &aux); err != nil {
 		return err
 	}
 	l.SKUNumber = string(aux.SkuNumber)
+	l.UnitPrice = aux.NetUnitPrice
+	if aux.UnitPrice != nil {
+		l.UnitPrice = *aux.UnitPrice
+	}
+	l.TotalPrice = aux.PretaxTotal
+	if aux.TotalPrice != nil {
+		l.TotalPrice = *aux.TotalPrice
+	}
 	return nil
 }
 
